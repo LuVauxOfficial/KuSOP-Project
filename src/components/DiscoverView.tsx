@@ -2,7 +2,6 @@ import {
   BatteryCharging,
   Car,
   ChevronRight,
-  Leaf,
   Package,
   Utensils,
 } from 'lucide-react';
@@ -11,59 +10,35 @@ import type { KuSOPState, RouteId } from '../types/kusop';
 import { SafeImage } from './SafeImage';
 
 interface DiscoverViewProps {
-  state: KuSOPState;
+  state?: KuSOPState;
   onNavigate: (route: RouteId) => void;
 }
 
-export function DiscoverView({ state, onNavigate }: DiscoverViewProps) {
-  const greenTrips = state.deliveries.length + state.foodOrders.length + state.swapHistory.length;
-  const co2SavedKg = (greenTrips * 1.8).toFixed(1);
-
+export function DiscoverView({ onNavigate }: DiscoverViewProps) {
   return (
     <div className="space-y-6">
-      <div className="relative rounded-3xl overflow-hidden bg-gray-900 min-h-[200px] flex items-end">
-        <SafeImage
-          src={HERO_BANNER_IMAGE}
-          alt="KuSOP electric mobility fleet"
-          className="absolute inset-0 w-full h-full object-cover"
-          fallbackTitle="Discover KuSOP"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/15" />
-        <div className="relative z-10 p-6">
-          <p className="text-xs font-medium text-emerald-300">Discover KuSOP Ecosystem</p>
-          <h2 className="font-display text-2xl font-bold text-white mt-1">
+      <div className="relative rounded-3xl overflow-hidden bg-[#06281A] flex flex-col md:flex-row md:items-end md:min-h-[210px]">
+        <div className="relative h-40 w-full shrink-0 md:absolute md:inset-0 md:h-full">
+          <SafeImage
+            src={HERO_BANNER_IMAGE}
+            alt="KuSOP electric mobility fleet"
+            className="w-full h-full object-cover object-center"
+            fallbackTitle="Discover KuSOP"
+          />
+          <div className="hidden md:block absolute inset-0 bg-[linear-gradient(90deg,rgba(6,40,26,0.96)_0%,rgba(6,40,26,0.85)_58%,rgba(6,40,26,0.42)_100%)]" />
+        </div>
+        <div className="relative z-10 p-4 sm:p-5 md:p-6 bg-[#06281A] md:bg-transparent">
+          <p className="inline-block px-2.5 py-1 rounded-lg bg-[#0D4A31] border border-[#15734E] text-[11px] sm:text-xs font-semibold text-[#D1FAE5] leading-snug">
+            Discover KuSOP Ecosystem
+          </p>
+          <h2 className="font-display text-lg sm:text-xl md:text-2xl font-bold text-white mt-2.5 leading-snug">
             Cleaner Cities, Everyday Convenience
           </h2>
-          <p className="text-xs sm:text-sm text-gray-200 mt-1 max-w-xl">
+          <p className="text-xs sm:text-sm text-[#E8F6EE] mt-1.5 max-w-xl leading-relaxed">
             Every parcel, hot meal, and battery swap in KuSOP reduces urban emissions while keeping daily commerce fast.
           </p>
         </div>
       </div>
-
-      {/* Sustainability Impact Summary */}
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-3xl border border-gray-200/80 p-5">
-          <p className="text-xs text-gray-500">Demo Green Trips</p>
-          <p className="font-mono text-2xl font-bold text-[#0D4A31] mt-1 tabular-nums">
-            {greenTrips}
-          </p>
-          <p className="text-xs text-gray-500 mt-1">Across Delivery, Food & Swaps</p>
-        </div>
-        <div className="bg-white rounded-3xl border border-gray-200/80 p-5">
-          <p className="text-xs text-gray-500">Estimated CO₂ Offset</p>
-          <p className="font-mono text-2xl font-bold text-[#16A34A] mt-1 tabular-nums">
-            {co2SavedKg} kg
-          </p>
-          <p className="text-xs text-gray-500 mt-1">Compared to petrol motorbikes</p>
-        </div>
-        <div className="bg-white rounded-3xl border border-gray-200/80 p-5">
-          <p className="text-xs text-gray-500">Active Swap Stations</p>
-          <p className="font-mono text-2xl font-bold text-gray-950 mt-1 tabular-nums">
-            {state.stations.length} Hubs
-          </p>
-          <p className="text-xs text-gray-500 mt-1">Ibom Plaza · Aka Road · Shelter Afrique (Uyo)</p>
-        </div>
-      </section>
 
       {/* Featured Journeys */}
       <section>
@@ -155,25 +130,6 @@ export function DiscoverView({ state, onNavigate }: DiscoverViewProps) {
             </div>
           </button>
         </div>
-      </section>
-
-      <section className="bg-white rounded-3xl border border-gray-200/80 p-5 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#EAF7F0] text-[#0D4A31] flex items-center justify-center shrink-0">
-            <Leaf className="w-5 h-5" aria-hidden="true" />
-          </div>
-          <div>
-            <p className="text-sm font-bold text-gray-950">Learn more about KuSOP</p>
-            <p className="text-xs text-gray-500">Read our platform mission and clean mobility architecture.</p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => onNavigate('about')}
-          className="min-h-[42px] px-4 rounded-xl bg-[#0D4A31] text-white text-xs font-semibold hover:bg-[#115E3F] transition-colors shrink-0"
-        >
-          About KuSOP
-        </button>
       </section>
     </div>
   );
