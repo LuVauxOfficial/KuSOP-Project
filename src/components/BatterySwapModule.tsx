@@ -27,7 +27,7 @@ const SWAP_OPTIONS: {
   {
     route: 'swap-stations',
     title: 'Find Swap Stations',
-    description: 'Browse nearby automated battery cabinets across Lagos corridors.',
+    description: 'Browse nearby automated battery cabinets across Uyo & Akwa Ibom corridors.',
     icon: MapPin,
   },
   {
@@ -58,7 +58,7 @@ export function BatterySwapModule({
 }: BatterySwapModuleProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStationId, setSelectedStationId] = useState(
-    state.stations[0]?.id ?? 'stn-lekki'
+    state.stations[0]?.id ?? 'stn-ibom-plaza'
   );
   const [selectedBayNumber, setSelectedBayNumber] = useState<number>(1);
   const [swapReceipt, setSwapReceipt] = useState<SwapRecord | null>(null);
@@ -99,10 +99,84 @@ export function BatterySwapModule({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Filter by area (Lekki, Victoria Island, Yaba)..."
+            placeholder="Filter by area (Ibom Plaza, Aka Road, Shelter Afrique)..."
             className="w-full min-h-[46px] pl-11 pr-4 rounded-2xl bg-white border border-gray-200 text-sm text-gray-950 focus:outline-2 focus:outline-[#0D4A31]"
           />
         </div>
+
+        {/* Interactive Uyo, Akwa Ibom Corridor Map */}
+        <section
+          aria-label="Uyo, Akwa Ibom Swap Network Map"
+          className="bg-white rounded-3xl border border-gray-200/80 p-4 sm:p-5 space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-semibold text-[#0D4A31]">Uyo, Akwa Ibom Corridor Map</p>
+              <p className="text-xs text-gray-500">Tap any hub pin to inspect battery bays</p>
+            </div>
+            <span className="text-[11px] font-mono font-semibold text-[#16A34A] bg-[#EAF7F0] px-2.5 py-1 rounded-full">
+              {state.stations.length} Active Uyo Hubs
+            </span>
+          </div>
+
+          <div className="relative rounded-2xl bg-[#F2F8F4] border border-[#CFEAD9] overflow-hidden h-52 sm:h-56">
+            {/* Stylised Uyo road network SVG */}
+            <svg
+              viewBox="0 0 600 240"
+              className="w-full h-full"
+              role="img"
+              aria-label="Map of KuSOP battery swap hubs in Uyo, Akwa Ibom"
+            >
+              <rect width="600" height="240" fill="#F2F8F4" />
+              {/* Major Uyo arteries: Ikot Ekpene Rd, Oron Rd, Aka Rd, Ring Rd */}
+              <path d="M 40 95 Q 180 110 300 115 T 560 135" stroke="#D5E8DC" strokeWidth="10" fill="none" strokeLinecap="round" />
+              <path d="M 295 20 L 295 225" stroke="#D5E8DC" strokeWidth="9" fill="none" />
+              <path d="M 295 115 L 140 205" stroke="#D5E8DC" strokeWidth="8" fill="none" strokeLinecap="round" />
+              <path d="M 295 115 L 485 185" stroke="#D5E8DC" strokeWidth="8" fill="none" strokeLinecap="round" />
+              <circle cx="295" cy="115" r="22" fill="#EAF7F0" stroke="#0D4A31" strokeOpacity="0.25" strokeWidth="3" />
+
+              {/* Road labels */}
+              <text x="82" y="84" fill="#64748B" fontSize="10" fontWeight="600">Ikot Ekpene Rd</text>
+              <text x="310" y="42" fill="#64748B" fontSize="10" fontWeight="600">Abak / Ring Rd</text>
+              <text x="145" y="182" fill="#64748B" fontSize="10" fontWeight="600">Aka Rd</text>
+              <text x="415" y="122" fill="#64748B" fontSize="10" fontWeight="600">Oron Rd</text>
+              <text x="442" y="206" fill="#64748B" fontSize="10" fontWeight="600">Shelter Afrique</text>
+            </svg>
+
+            {/* Interactive Hub Pins */}
+            {state.stations.map((stn, idx) => {
+              const positions = [
+                { left: '49%', top: '46%' }, // Ibom Plaza Central
+                { left: '25%', top: '76%' }, // Aka Road Eco Depot
+                { left: '71%', top: '72%' }, // Shelter Afrique Energy Hub
+              ];
+              const pos = positions[idx] ?? { left: '50%', top: '50%' };
+              const readyCount = stn.bays.filter((b) => b.status === 'Ready').length;
+              const isSelected = selectedStation.id === stn.id;
+
+              return (
+                <button
+                  key={stn.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedStationId(stn.id);
+                    onNavigate('swap-availability');
+                  }}
+                  style={{ left: pos.left, top: pos.top }}
+                  className={`-translate-x-1/2 -translate-y-1/2 absolute px-2.5 py-1.5 rounded-xl text-[11px] font-semibold shadow-sm border transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                    isSelected
+                      ? 'bg-[#0D4A31] text-white border-[#0D4A31] z-10'
+                      : 'bg-white text-gray-900 border-[#CFEAD9] hover:bg-[#EAF7F0]'
+                  }`}
+                >
+                  <MapPin className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  <span>{stn.area.replace(', Uyo', '')}</span>
+                  <span className="font-mono text-[10px] opacity-85">({readyCount})</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
         {filtered.length === 0 ? (
           <div className="bg-white rounded-3xl border border-gray-200/80 p-8 text-center">

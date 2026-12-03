@@ -59,7 +59,7 @@ export function FoodModule({
   onAdvanceFoodOrder,
 }: FoodModuleProps) {
   const [activeCategory, setActiveCategory] = useState<FoodCategory>('All');
-  const [address, setAddress] = useState('Plot 14, Admiralty Road, Lekki Phase 1');
+  const [address, setAddress] = useState('Plot 8, Shelter Afrique Boulevard, Uyo');
   const [orderNote, setOrderNote] = useState('Call on arrival at the gate');
   const [confirmedOrder, setConfirmedOrder] = useState<FoodOrder | null>(null);
   const [selectedOrderCode, setSelectedOrderCode] = useState(

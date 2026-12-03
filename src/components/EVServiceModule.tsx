@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   BadgeCheck,
+  BatteryCharging,
   CalendarRange,
   Car,
   CheckCircle2,
@@ -9,13 +10,14 @@ import {
   WalletCards,
 } from 'lucide-react';
 import { EV_MODELS } from '../data/seedData';
-import type { EVEnquiry, KuSOPState, RouteId } from '../types/kusop';
+import type { EVEnquiry, KuSOPState, RouteId, SwapRecord } from '../types/kusop';
 import {
   calculateLeasePlan,
   calculatePaySmallSmall,
   formatNaira,
 } from '../utils/kusopLogic';
 import { SafeImage } from './SafeImage';
+import { BatterySwapModule } from './BatterySwapModule';
 
 interface EVServiceModuleProps {
   route: RouteId;
@@ -29,6 +31,7 @@ interface EVServiceModuleProps {
     summary: string;
     estimatedMonthly?: number;
   }) => EVEnquiry | null;
+  onInitiateSwap: (stationId: string, bayNumber: number) => SwapRecord | null;
 }
 
 const EV_PILLARS: {
@@ -55,6 +58,12 @@ const EV_PILLARS: {
     description: 'All-inclusive personal or fleet EV leasing with maintenance & swap access.',
     icon: KeyRound,
   },
+  {
+    route: 'ev-swap',
+    title: 'Battery Swap',
+    description: '45-second LFP pack exchange across KuSOP station network.',
+    icon: BatteryCharging,
+  },
 ];
 
 export function EVServiceModule({
@@ -62,6 +71,7 @@ export function EVServiceModule({
   state,
   onNavigate,
   onSubmitEnquiry,
+  onInitiateSwap,
 }: EVServiceModuleProps) {
   const [selectedModelId, setSelectedModelId] = useState(EV_MODELS[0].id);
   const [downPct, setDownPct] = useState(25);
@@ -72,8 +82,19 @@ export function EVServiceModule({
 
   const [customerName, setCustomerName] = useState(state.profile.fullName);
   const [phone, setPhone] = useState(state.profile.phone);
-  const [buyNotes, setBuyNotes] = useState('Interested in test ride at Victoria Island Hub');
+  const [buyNotes, setBuyNotes] = useState('Interested in test ride at Ibom Plaza Hub, Uyo');
   const [submittedEnquiry, setSubmittedEnquiry] = useState<EVEnquiry | null>(null);
+
+  if (route === 'ev-swap') {
+    return (
+      <BatterySwapModule
+        route="swap"
+        state={state}
+        onNavigate={onNavigate}
+        onInitiateSwap={onInitiateSwap}
+      />
+    );
+  }
 
   const activeModel = EV_MODELS.find((m) => m.id === selectedModelId) ?? EV_MODELS[0];
 

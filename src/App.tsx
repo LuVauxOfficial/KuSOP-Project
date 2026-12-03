@@ -26,6 +26,7 @@ import {
   addToCart,
   advanceDeliveryStatus,
   advanceFoodOrderStatus,
+  applyBillPayment,
   applyWalletFunding,
   checkoutFoodOrder,
   createDeliveryOrder,
@@ -43,6 +44,7 @@ import {
   updateBiometricPreferences,
   updateCartQuantity,
   updateProfileDetails,
+  type BillPaymentInput,
   type CreateDeliveryInput,
 } from './utils/kusopLogic';
 
@@ -73,6 +75,7 @@ const ROUTE_TITLES: Record<RouteId, string> = {
   'ev-buy': 'Buy EV',
   'ev-installment': 'Pay Small Small',
   'ev-lease': 'Lease EV',
+  'ev-swap': 'Battery Swap',
 };
 
 export default function App() {
@@ -134,6 +137,21 @@ export default function App() {
       `New balance: ${formatNaira(res.state.walletBalance)}`
     );
     return res.transaction;
+  };
+
+  const handlePayBill = (input: BillPaymentInput) => {
+    const res = applyBillPayment(state, input);
+    if (!res.ok) {
+      showToast('error', `${input.serviceType} payment failed`, res.error);
+      return null;
+    }
+    setState(res.state);
+    showToast(
+      'success',
+      `${input.serviceType} paid (${formatNaira(res.transaction.amount)})`,
+      `Remaining balance: ${formatNaira(res.state.walletBalance)}`
+    );
+    return { transaction: res.transaction, token: res.token };
   };
 
   const handleCreateDelivery = (input: CreateDeliveryInput) => {
@@ -280,7 +298,12 @@ export default function App() {
         )}
 
         {currentRoute === 'wallet' && (
-          <WalletView state={state} onNavigate={navigate} onFundWallet={handleFundWallet} />
+          <WalletView
+            state={state}
+            onNavigate={navigate}
+            onFundWallet={handleFundWallet}
+            onPayBill={handlePayBill}
+          />
         )}
 
         {currentRoute === 'discover' && (
@@ -389,6 +412,7 @@ export default function App() {
             state={state}
             onNavigate={navigate}
             onSubmitEnquiry={handleSubmitEVEnquiry}
+            onInitiateSwap={handleInitiateSwap}
           />
         )}
       </AppShell>

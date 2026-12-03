@@ -82,17 +82,17 @@ export function DeliveryModule({
   onFileDispute,
 }: DeliveryModuleProps) {
   // Order Delivery state
-  const [pickup, setPickup] = useState('14 Adeola Odeku, Victoria Island');
-  const [dropoff, setDropoff] = useState('28 Admiralty Way, Lekki Phase 1');
-  const [recipientName, setRecipientName] = useState('Funke Akindele');
+  const [pickup, setPickup] = useState('14 Ibom Plaza, Uyo');
+  const [dropoff, setDropoff] = useState('Plot 8, Shelter Afrique Estate, Uyo');
+  const [recipientName, setRecipientName] = useState('Imeobong Bassey');
   const [recipientPhone, setRecipientPhone] = useState('0803 771 4209');
   const [packageSize, setPackageSize] = useState<PackageSize>('Medium Box');
   const [orderConfirmation, setOrderConfirmation] = useState<DeliveryOrder | null>(null);
 
   // Schedule Delivery state
-  const [schedPickup, setSchedPickup] = useState('312 Herbert Macaulay, Yaba');
-  const [schedDropoff, setSchedDropoff] = useState('19 Isaac John St, Ikeja GRA');
-  const [schedRecipient, setSchedRecipient] = useState('Damilola Osei');
+  const [schedPickup, setSchedPickup] = useState('108 Aka Road, Uyo');
+  const [schedDropoff, setSchedDropoff] = useState('42 Ikot Ekpene Road, Uyo');
+  const [schedRecipient, setSchedRecipient] = useState('Ekemini Etuk');
   const [schedPhone, setSchedPhone] = useState('0808 220 9130');
   const [schedSize, setSchedSize] = useState<PackageSize>('Small Envelope');
   const [schedDate, setSchedDate] = useState('2026-11-25');

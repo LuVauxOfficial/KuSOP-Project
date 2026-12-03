@@ -3,7 +3,7 @@
 @theme {
   --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-mono: "JetBrains Mono", "Plus Jakarta Sans", "DM Sans", ui-monospace, SFMono-Regular, monospace;
 
   --color-forest-950: #06281A;
   --color-forest-900: #0D4A31;

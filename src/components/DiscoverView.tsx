@@ -61,7 +61,7 @@ export function DiscoverView({ state, onNavigate }: DiscoverViewProps) {
           <p className="font-mono text-2xl font-bold text-gray-950 mt-1 tabular-nums">
             {state.stations.length} Hubs
           </p>
-          <p className="text-xs text-gray-500 mt-1">Lekki · Victoria Island · Yaba</p>
+          <p className="text-xs text-gray-500 mt-1">Ibom Plaza · Aka Road · Shelter Afrique (Uyo)</p>
         </div>
       </section>
 
@@ -108,7 +108,7 @@ export function DiscoverView({ state, onNavigate }: DiscoverViewProps) {
                 <ChevronRight className="w-4 h-4 text-[#0D4A31]" aria-hidden="true" />
               </div>
               <p className="text-xs text-gray-700 mt-1">
-                Explore Jollof bowls, Suya platters, and fresh tilapia delivered by silent e-scooters.
+                Explore Afang soup, Ekpang Nkukwo, and Annang suya delivered by silent e-scooters in Uyo.
               </p>
             </div>
           </button>
@@ -129,7 +129,7 @@ export function DiscoverView({ state, onNavigate }: DiscoverViewProps) {
                 <ChevronRight className="w-4 h-4 text-[#0D4A31]" aria-hidden="true" />
               </div>
               <p className="text-xs text-gray-700 mt-1">
-                Check real-time State of Charge across Lekki, VI, and Yaba swap hubs before riding.
+                Check real-time State of Charge across Ibom Plaza, Aka Road, and Shelter Afrique hubs in Uyo.
               </p>
             </div>
           </button>

@@ -18,7 +18,7 @@ import type {
   UserProfile,
 } from '../types/kusop';
 
-export const STORAGE_KEY = 'kusop_mobile_demo_state_v1';
+export const STORAGE_KEY = 'kusop_mobile_demo_state_v2';
 
 export function formatNaira(amount: number): string {
   const safe = Number.isFinite(amount) ? Math.round(amount) : 0;
@@ -114,6 +114,125 @@ export function applyWalletFunding(
   };
 
   return { ok: true, state: nextState, transaction };
+}
+
+export type BillServiceType = 'Airtime' | 'Data' | 'Cable TV' | 'Electricity';
+
+export interface BillPaymentInput {
+  serviceType: BillServiceType;
+  provider: string;
+  accountNumber: string;
+  amount: number;
+  planLabel?: string;
+}
+
+export function applyBillPayment(
+  state: KuSOPState,
+  input: BillPaymentInput
+):
+  | { ok: true; state: KuSOPState; transaction: Transaction; token?: string }
+  | { ok: false; error: string } {
+  if (state.biometricSecurity.requireForWalletActions && !state.biometricSecurity.isUnlocked) {
+    return {
+      ok: false,
+      error: 'Biometric authentication required. Unlock access on Profile before making wallet payments.',
+    };
+  }
+
+  if (!input.provider.trim()) {
+    return { ok: false, error: `Select a ${input.serviceType} provider.` };
+  }
+
+  const cleanAccount = input.accountNumber.trim();
+  if (cleanAccount.length < 6) {
+    return {
+      ok: false,
+      error:
+        input.serviceType === 'Airtime' || input.serviceType === 'Data'
+          ? 'Enter a valid mobile phone number.'
+          : input.serviceType === 'Cable TV'
+            ? 'Enter a valid decoder smartcard / IUC number.'
+            : 'Enter a valid prepaid meter number.',
+    };
+  }
+
+  const rounded = Math.round(input.amount);
+  if (!Number.isFinite(rounded) || rounded < 100) {
+    return { ok: false, error: 'Minimum payment amount is ₦100.' };
+  }
+  if (rounded > 500_000) {
+    return { ok: false, error: 'Maximum single bill payment is ₦500,000.' };
+  }
+  if (state.walletBalance < rounded) {
+    return {
+      ok: false,
+      error: `Insufficient wallet balance (${formatNaira(state.walletBalance)}). Payment requires ${formatNaira(rounded)}.`,
+    };
+  }
+
+  const prefix =
+    input.serviceType === 'Airtime'
+      ? 'KSP-AIR'
+      : input.serviceType === 'Data'
+        ? 'KSP-DAT'
+        : input.serviceType === 'Cable TV'
+          ? 'KSP-CBL'
+          : 'KSP-ELC';
+  const ref = generateRef(prefix);
+  const ts = nowLabel();
+
+  const token =
+    input.serviceType === 'Electricity'
+      ? `${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}`
+      : undefined;
+
+  const detailText = input.planLabel
+    ? `${input.planLabel} · ${cleanAccount}`
+    : `${input.provider} · ${cleanAccount}`;
+
+  const transaction: Transaction = {
+    id: `txn-${Date.now()}`,
+    type: 'debit',
+    category: 'wallet',
+    title: `${input.serviceType} · ${input.provider}`,
+    subtitle: token ? `${detailText} · Token ${token}` : detailText,
+    amount: rounded,
+    timestamp: ts,
+    status: 'Completed',
+    reference: ref,
+  };
+
+  const nextState: KuSOPState = {
+    ...state,
+    walletBalance: state.walletBalance - rounded,
+    transactions: [transaction, ...state.transactions],
+    activities: [
+      {
+        id: `act-${Date.now()}`,
+        category: 'wallet',
+        title: `${input.serviceType} paid (${input.provider})`,
+        detail: `${detailText} · Ref ${ref}`,
+        amountText: `-${formatNaira(rounded)}`,
+        timestamp: ts,
+      },
+      ...state.activities,
+    ],
+    notifications: [
+      {
+        id: `notif-${Date.now()}`,
+        title: `${input.serviceType} Payment Successful`,
+        body: token
+          ? `${formatNaira(rounded)} paid to ${input.provider} (${cleanAccount}). Token: ${token}`
+          : `${formatNaira(rounded)} paid to ${input.provider} for ${cleanAccount}.`,
+        category: 'wallet',
+        timestamp: ts,
+        read: false,
+      },
+      ...state.notifications,
+    ],
+  };
+
+  return { ok: true, state: nextState, transaction, token };
 }
 
 export function calculateDeliveryFee(size: PackageSize, isScheduled: boolean): number {
@@ -255,7 +374,7 @@ export function advanceDeliveryStatus(state: KuSOPState, trackingCode: string): 
     return {
       ...d,
       status: nextStatus,
-      riderName: d.riderName.startsWith('Auto-assigned') ? 'Chidi Eze (Volt E-Bike)' : d.riderName,
+      riderName: d.riderName.startsWith('Auto-assigned') ? 'Iniobong Akpan (Volt E-Bike)' : d.riderName,
       etaText,
     };
   });
@@ -399,7 +518,7 @@ export function checkoutFoodOrder(
     deliveryAddress: deliveryAddress.trim(),
     note: note?.trim(),
     status: 'Order Confirmed',
-    riderName: 'Tobi Adeoye (Green E-Scooter)',
+    riderName: 'Ekemini Udoh (Green E-Scooter)',
     etaText: '25–30 mins',
     createdAt: ts,
   };

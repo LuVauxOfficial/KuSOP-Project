@@ -15,7 +15,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import type { RouteId } from '../types/kusop';
-import { formatNaira } from '../utils/kusopLogic';
+import { NairaAmount } from './NairaAmount';
 import { PWAInstallButton } from './PWAControls';
 
 interface AppShellProps {
@@ -100,8 +100,8 @@ export function AppShell({
             className="w-full text-left p-3.5 rounded-2xl bg-[#0D4A31] text-white hover:bg-[#115E3F] transition-colors"
           >
             <span className="text-[11px] text-emerald-200 block">Demo Wallet Balance</span>
-            <span className="font-mono font-semibold text-lg tabular-nums block mt-0.5">
-              {formatNaira(walletBalance)}
+            <span className="font-semibold text-lg block mt-0.5">
+              <NairaAmount amount={walletBalance} />
             </span>
           </button>
         </div>

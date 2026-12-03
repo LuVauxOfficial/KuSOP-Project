@@ -5,6 +5,7 @@ import {
   addToCart,
   advanceDeliveryStatus,
   advanceFoodOrderStatus,
+  applyBillPayment,
   applyWalletFunding,
   calculateCartTotals,
   calculateDeliveryFee,
@@ -100,18 +101,18 @@ test('fileDeliveryDispute records dispute ticket', () => {
 
 test('Food cart & checkout deducts wallet and creates trackable order', () => {
   let state = createSeedState();
-  const jollof = MENU_ITEMS[0];
-  let cart = addToCart(state.cart, jollof, 'Eko Smokehouse');
-  cart = addToCart(cart, jollof, 'Eko Smokehouse');
-  cart = updateCartQuantity(cart, jollof.id, -1);
+  const afang = MENU_ITEMS[0];
+  let cart = addToCart(state.cart, afang, 'Uyo Native Kitchen');
+  cart = addToCart(cart, afang, 'Uyo Native Kitchen');
+  cart = updateCartQuantity(cart, afang.id, -1);
 
   const totals = calculateCartTotals(cart);
   assert.equal(totals.itemCount, 1);
-  assert.equal(totals.subtotal, jollof.price);
-  assert.equal(totals.total, jollof.price + 1000);
+  assert.equal(totals.subtotal, afang.price);
+  assert.equal(totals.total, afang.price + 1000);
 
   state = { ...state, cart };
-  const checkout = checkoutFoodOrder(state, '18 Bourdillon Road, Ikoyi');
+  const checkout = checkoutFoodOrder(state, 'Plot 8, Shelter Afrique Estate, Uyo');
   assert.equal(checkout.ok, true);
   if (checkout.ok) {
     assert.equal(checkout.state.cart.length, 0);
@@ -125,17 +126,17 @@ test('Food cart & checkout deducts wallet and creates trackable order', () => {
 
 test('initiateBatterySwap deducts swap fee and updates bay status & swap history', () => {
   const seed = createSeedState();
-  const res = initiateBatterySwap(seed, 'stn-lekki', 1);
+  const res = initiateBatterySwap(seed, 'stn-ibom-plaza', 1);
   assert.equal(res.ok, true);
   if (res.ok) {
     assert.equal(res.state.walletBalance, seed.walletBalance - 1200);
     assert.equal(res.state.swapHistory.length, seed.swapHistory.length + 1);
-    const hub = res.state.stations.find((s) => s.id === 'stn-lekki');
+    const hub = res.state.stations.find((s) => s.id === 'stn-ibom-plaza');
     const bay1 = hub?.bays.find((b) => b.bayNumber === 1);
     assert.equal(bay1?.status, 'Charging');
   }
 
-  const failCharging = initiateBatterySwap(seed, 'stn-lekki', 4);
+  const failCharging = initiateBatterySwap(seed, 'stn-ibom-plaza', 4);
   assert.equal(failCharging.ok, false);
 });
 
@@ -152,13 +153,38 @@ test('EV Pay Small Small & Lease calculations and enquiry submission work accura
   const enq = submitEVEnquiry(seed, {
     planType: 'Pay Small Small',
     modelName: 'KuSOP Volt S1 Commuter',
-    customerName: 'Chinedu Okafor',
-    phone: '+234 803 555 0194',
+    customerName: 'Samuel Udoh',
+    phone: '+234 802 555 0194',
     summary: '20% down · 12 months',
     estimatedMonthly: calc.monthlyPayment,
   });
   assert.equal(enq.ok, true);
   if (enq.ok) {
     assert.equal(enq.state.evEnquiries.length, 1);
+  }
+});
+
+test('applyBillPayment enforces biometric lock and supports Airtime & Electricity token generation', () => {
+  const locked = createSeedState();
+  const blocked = applyBillPayment(locked, {
+    serviceType: 'Airtime',
+    provider: 'MTN Nigeria',
+    accountNumber: '0802 555 0194',
+    amount: 1000,
+  });
+  assert.equal(blocked.ok, false);
+
+  const unlocked = unlockBiometricSession(locked, 'Fingerprint');
+  const paid = applyBillPayment(unlocked, {
+    serviceType: 'Electricity',
+    provider: 'PHEDC (Akwa Ibom)',
+    accountNumber: '45091827364',
+    amount: 5000,
+  });
+  assert.equal(paid.ok, true);
+  if (paid.ok) {
+    assert.equal(paid.state.walletBalance, unlocked.walletBalance - 5000);
+    assert.ok(paid.token && paid.token.includes('-'));
+    assert.equal(paid.state.transactions[0].title, 'Electricity · PHEDC (Akwa Ibom)');
   }
 });

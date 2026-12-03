@@ -24,7 +24,8 @@ export type RouteId =
   | 'ev'
   | 'ev-buy'
   | 'ev-installment'
-  | 'ev-lease';
+  | 'ev-lease'
+  | 'ev-swap';
 
 export type TransactionCategory = 'wallet' | 'delivery' | 'food' | 'swap' | 'ev';
 
