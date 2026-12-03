@@ -182,31 +182,33 @@ export function HomeDashboard({ state, onNavigate }: HomeDashboardProps) {
       {/* Promotional Green Mobility Banner */}
       <section
         aria-label="Featured green mobility highlight"
-        className="relative rounded-3xl overflow-hidden bg-[#06281A] min-h-[224px] sm:min-h-[230px] flex items-end"
+        className="relative rounded-3xl overflow-hidden bg-[#06281A] flex flex-col md:flex-row md:items-end md:min-h-[230px]"
       >
-        <SafeImage
-          src={HERO_BANNER_IMAGE}
-          alt="KuSOP electric delivery motorbike in Uyo urban corridor"
-          className="absolute inset-0 w-full h-full object-cover object-center"
-          fallbackTitle="KuSOP Electric Mobility"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#06281A] via-[#06281A]/88 to-[#06281A]/65 lg:bg-gradient-to-r lg:from-[#06281A]/95 lg:via-[#06281A]/80 lg:to-[#06281A]/35" />
-        <div className="relative z-10 p-4 sm:p-6 w-full flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="relative h-40 w-full shrink-0 md:absolute md:inset-0 md:h-full">
+          <SafeImage
+            src={HERO_BANNER_IMAGE}
+            alt="KuSOP electric delivery motorbike in Uyo urban corridor"
+            className="w-full h-full object-cover object-center"
+            fallbackTitle="KuSOP Electric Mobility"
+          />
+          <div className="hidden md:block absolute inset-0 bg-[linear-gradient(90deg,rgba(6,40,26,0.96)_0%,rgba(6,40,26,0.86)_58%,rgba(6,40,26,0.42)_100%)]" />
+        </div>
+        <div className="relative z-10 p-4 sm:p-5 md:p-6 w-full flex flex-col md:flex-row md:items-end justify-between gap-4 bg-[#06281A] md:bg-transparent">
           <div className="max-w-md">
-            <p className="inline-block px-2.5 py-1 rounded-lg bg-[#0D4A31]/90 border border-emerald-400/25 text-[11px] sm:text-xs font-semibold text-emerald-100 leading-snug">
+            <p className="inline-block px-2.5 py-1 rounded-lg bg-[#0D4A31] border border-[#15734E] text-[11px] sm:text-xs font-semibold text-[#D1FAE5] leading-snug">
               Zero-Emission Urban Fleet · {readyPacksCount} Charged Packs Ready in Uyo
             </p>
-            <h3 className="font-display text-lg sm:text-2xl font-bold text-white mt-2 leading-snug text-balance">
+            <h3 className="font-display text-lg sm:text-xl md:text-2xl font-bold text-white mt-2.5 leading-snug">
               Own an Electric Bike with Pay Small Small
             </h3>
-            <p className="text-xs sm:text-sm text-emerald-50/95 mt-1.5 leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#E8F6EE] mt-1.5 leading-relaxed">
               Flexible 6 to 24 month plans with instant access to KuSOP battery swap hubs in Uyo, Akwa Ibom.
             </p>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('ev-installment')}
-            className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-2xl bg-white text-[#0D4A31] font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-emerald-50 transition-colors shrink-0 whitespace-nowrap shadow-sm"
+            className="w-full md:w-auto min-h-[44px] px-5 py-2.5 rounded-2xl bg-white text-[#0D4A31] font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-[#E8F6EE] transition-colors shrink-0 whitespace-nowrap shadow-sm"
           >
             <span>Explore Plans</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
